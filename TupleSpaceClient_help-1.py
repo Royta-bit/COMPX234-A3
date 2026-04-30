@@ -21,7 +21,8 @@ def main():
     # TASK 1: Create a TCP/IP socket and connect it to the server.
     # Hint: socket.socket(socket.AF_INET, socket.SOCK_STREAM) creates the socket.
     # Then call sock.connect((hostname, port)) to connect.
-
+    sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+    sock.connect((hostname, port))
 
     try:
         for line in lines:
@@ -40,13 +41,52 @@ def main():
             # X is "R" for READ and "G" for GET.
             # Hint: for READ/GET, size = 6 + len(key). For PUT, size = 7 + len(key) + len(value).
             # Reject lines with invalid format or key+" "+value > 970 chars.
+            if cmd not in ("READ", "GET", "PUT"):
+                print(f"{line}: ERR invalid command")
+                continue
 
+            if cmd in ("READ", "GET"):
+                if len(parts) != 2:
+                    print(f"{line}: ERR missing key")
+                    continue
+                key = parts[1]
+                if not key or len(key) > 999:
+                    print(f"{line}: ERR invalid key")
+                    continue
+                msg_body = f"R {key}" if cmd == "READ" else f"G {key}"
+                total_len = 3 + 1 + len(msg_body)   # NNN + space + body
+                if total_len > 999:
+                    print(f"{line}: ERR message too long")
+                    continue
+                message = f"{total_len:03d} {msg_body}"
+
+            else:  # PUT
+                if len(parts) < 3:
+                    print(f"{line}: ERR missing value")
+                    continue
+                key = parts[1]
+                value = parts[2]
+                if len(key) > 999 or len(value) > 999:
+                    print(f"{line}: ERR key or value too long")
+                    continue
+                if len(key) + len(value) + 1 > 970:
+                    print(f"{line}: ERR combined key+value length exceeds 970")
+                    continue
+                msg_body = f"P {key} {value}"
+                total_len = 3 + 1 + len(msg_body)
+                if total_len > 999:
+                    print(f"{line}: ERR message too long")
+                    continue
+                message = f"{total_len:03d} {msg_body}"
+
+            # Send the message
+            sock.sendall(message.encode())
 
             # TASK 3: Send the message to the server, then receive the response.
             # - Send:    sock.sendall(message.encode())
             # - Receive: first read 3 bytes to get the response size (like the server does).
             #            Then read the remaining (size - 3) bytes to get the response body.
-
+            
 
             response = response_buffer.decode().strip()
             print(f"{line}: {response}")
