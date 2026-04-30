@@ -86,7 +86,21 @@ def main():
             # - Send:    sock.sendall(message.encode())
             # - Receive: first read 3 bytes to get the response size (like the server does).
             #            Then read the remaining (size - 3) bytes to get the response body.
-            
+            len_data = b""
+            while len(len_data) < 3:
+                chunk = sock.recv(3 - len(len_data))
+                if not chunk:
+                    raise socket.error("Connection closed by server")
+                len_data += chunk
+            resp_len = int(len_data.decode())
+            # Read the response body (length = resp_len - 3)
+            remaining = resp_len - 3
+            response_buffer = b""
+            while len(response_buffer) < remaining:
+                chunk = sock.recv(remaining - len(response_buffer))
+                if not chunk:
+                    raise socket.error("Connection closed while reading response body")
+                response_buffer += chunk
 
             response = response_buffer.decode().strip()
             print(f"{line}: {response}")

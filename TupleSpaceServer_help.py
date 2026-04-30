@@ -82,13 +82,13 @@ def handle_client(client_socket):
             msg_data = receive_n(client_socket, msg_len - 3)
             if len(msg_data) < msg_len - 3:
                 break
-            message = msg_data.decode().strip()
+            message_buffer = msg_data.decode().strip()
             # Hint: use receive_n(). If nothing arrives, client disconnected — break.
 
 
             # Handle the request
             response = handle_request(message_buffer)
-
+            
             # TASK 2: Build the response string with its size prepended (3 digits + space),
             # then send it. Hint: total size = len(response) + 4. Use sendall().
             response_body = response
