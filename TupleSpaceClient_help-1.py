@@ -111,6 +111,11 @@ def main():
     finally:
         # TASK 4: Close the socket when done (already called for you — explain why
         # finally: is the right place to do this even if an error occurs above).
+        """occurred in the 'try' block or not. This ensures the socket is always closed,
+        preventing resource leaks even if an error(like network failure, malformed response,
+        or KeyboardInterrupt) interrupts the normal flow. Without this, the socket might 
+        remain open, consuming system resources until the program exits or the OS garbage collects it."""
+        
         sock.close()
 
 if __name__ == "__main__":
