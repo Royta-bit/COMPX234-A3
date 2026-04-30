@@ -125,6 +125,11 @@ def handle_request(message):
             # TASK 3: READ — look up key in tuple_space.
             # Return "OK (<key>, <value>) read" or "ERR <key> does not exist".
             increment_stat("read_count")
+            if key in tuple_space:
+                return f"OK ({key}, {tuple_space[key]}) read"
+            else:
+                increment_stat("error_count")
+                return f"ERR {key} does not exist"
 
 
         elif op == "G":
@@ -132,6 +137,12 @@ def handle_request(message):
             # Return "OK (<key>, <value>) removed" or "ERR <key> does not exist".
             # Hint: dict.pop(key, None) removes and returns the value, or None if missing.
             increment_stat("get_count")
+            value = tuple_space.pop(key, None)
+            if value is not None:
+                return f"OK ({key}, {value}) removed"
+            else:
+                increment_stat("error_count")
+                return f"ERR {key} does not exist"
 
 
         elif op == "P":
@@ -142,7 +153,19 @@ def handle_request(message):
             # TASK 5: PUT — add (key, value) only if key does not already exist.
             # Validate: len(value) <= 999 and len(key + " " + value) <= 970.
             # Return "OK (<key>, <value>) added" or "ERR <key> already exists".
-            increment_stat("put_count")
+            if len(value) > 999:
+                increment_stat("error_count")
+                return "ERR Value too long"
+            if len(key) + len(value) + 1 > 970:
+                increment_stat("error_count")
+                return "ERR Combined key+value length exceeds 970"
+            if key in tuple_space:
+                increment_stat("error_count")
+                return f"ERR {key} already exists"
+            else:
+                tuple_space[key] = value
+                increment_stat("put_count")
+                return f"OK ({key}, {value}) added"
 
 
         else:
