@@ -73,7 +73,16 @@ def handle_client(client_socket):
     try:
         while True:
             # TASK 1: Read the first 3 bytes to get the message size, then read
+            len_data = receive_n(client_socket, 3)
             # the remaining (size - 3) bytes and decode to a string.
+            if len(len_data) < 3:
+                # Client closed connection
+                break
+            msg_len = int(len_data.decode())
+            msg_data = receive_n(client_socket, msg_len - 3)
+            if len(msg_data) < msg_len - 3:
+                break
+            message = msg_data.decode().strip()
             # Hint: use receive_n(). If nothing arrives, client disconnected — break.
 
 
